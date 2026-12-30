@@ -8,8 +8,8 @@ JSOTF 是 **Door Kickers 2: Task Force North** 的原生代码模组，允许在
 
 [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3862783839) · [提交问题](../../issues) · [参与贡献](CONTRIBUTING.md)
 
-> [!IMPORTANT]
-> **当前状态：可发布成品快照。** 本仓库包含创意工坊所需的成品文件——已编译的原生插件、界面 XML、模组清单和封面——以及文档与发布脚本。提供的文件夹中没有原始 C++ 工程，因此目前还不能仅凭本仓库重新编译 DLL。详见[开发状态](docs/DEVELOPMENT.md)。
+> [!NOTE]
+> **源码已补齐。** 仓库包含完整的原生 C++ 插件源码 `src/Plugin.cpp`、`CMakeLists.txt`，以及采用 MIT 许可的 DK2ML 接口头文件 `dk2ml/`。版本 0.8.8 可使用 MSVC x64 编译，详见[从源码构建](#从源码构建)和[开发状态](docs/DEVELOPMENT.md)。
 
 ## 功能
 
@@ -67,16 +67,39 @@ JSOTF 是 **Door Kickers 2: Task Force North** 的原生代码模组，允许在
 
 | 路径 | 用途 |
 | --- | --- |
+| `CMakeLists.txt` | 原生插件的 x64 CMake 工程 |
+| `src/Plugin.cpp` | 完整的 JSOTF 原生 C++ 实现 |
+| `dk2ml/` | 固定版本的 DK2ML 接口头文件及其 MIT 许可 |
 | `mod.xml` | 创意工坊元数据与游戏内说明 |
 | `gui/jsotf.xml` | 选队、名单控制和提示框的界面布局 |
 | `native/dk2_coalition.dll` | 供 DK2ML 加载的已编译 x64 原生插件 |
 | `mod_image.jpg` | 创意工坊封面 |
 | `VERSION` | 成品插件对应的版本号 |
 | `SHA256SUMS` | 模组发布文件的校验值 |
+| `scripts/build.ps1` | 配置并编译原生 Release DLL |
 | `scripts/validate.ps1` | 检查元数据、XML、文件完整性与校验值 |
 | `scripts/package.ps1` | 用现有成品生成干净的创意工坊式 ZIP |
-| `docs/DEVELOPMENT.md` | 源码现状、重新编译前提和更新流程 |
-| `.github/workflows/validate.yml` | GitHub Actions 自动校验与打包 |
+| `docs/DEVELOPMENT.md` | 工程结构、编译约束和更新流程 |
+| `.github/workflows/validate.yml` | GitHub Actions 自动编译、校验与打包 |
+
+## 从源码构建
+
+环境要求：
+
+- Windows x64
+- Visual Studio 2022 或 Visual Studio Build Tools，并安装 **使用 C++ 的桌面开发**工作负载
+- Visual Studio 工作负载自带的 CMake 与 Ninja，或单独安装的兼容版本
+- PowerShell 7
+
+在仓库根目录运行：
+
+```powershell
+pwsh ./scripts/build.ps1 -Configuration Release
+```
+
+脚本会通过 Visual Studio Installer 定位 MSVC，使用 Ninja 配置 CMake，并输出 `build/dk2_coalition.dll`。工程保留内部 DLL 名称 `dk2_coalition`，以兼容 DK2ML 设置和存档状态，并使用静态 MSVC 运行库。实际游玩应使用 Release；项目中的 CMake 注释说明了 Debug 构建不适合创意工坊分发的原因。
+
+构建脚本不会自动覆盖仓库中的成品。修改源码后，请先在游戏内测试编译出的 DLL，再更新 `VERSION`、用经过验证的 Release 产物替换 `native/dk2_coalition.dll`，并按[开发说明](docs/DEVELOPMENT.md)刷新校验值。
 
 ## 校验与打包
 
@@ -92,19 +115,19 @@ pwsh ./scripts/validate.ps1
 12605A63D9921F79C9F7636ACD1A0F81D5C708FADE67F4CFF19A529F2A8CB1BD  native/dk2_coalition.dll
 ```
 
-不重新编译代码，只生成发布压缩包：
+用仓库中的成品生成发布压缩包：
 
 ```powershell
 pwsh ./scripts/package.ps1
 ```
 
-输出为 `dist/JSOTF-0.8.8.zip` 及对应的 `.sha256` 校验文件。此脚本只复制现有 DLL，不会编译它。
+输出为 `dist/JSOTF-0.8.8.zip` 及对应的 `.sha256` 校验文件。打包脚本复制 `native/` 中已经验证的 DLL；源码编译验证请单独运行 `scripts/build.ps1`。
 
 ## 开发状态
 
-原始文件夹中没有 `CMakeLists.txt`、`src/`、`dk2ml/` 头文件或调试符号。该 DLL 是使用 MSVC 14.52 工具集构建的 PE32+ x64 原生程序，导出 `DK2ML_PluginInit` 和 `DK2ML_PluginManifest`，但这些信息不能替代源码。
+已恢复并核对 0.8.8 源码：工程使用 MSVC x64 可以成功编译，生成的 PE32+ 原生 DLL 导出 `DK2ML_PluginInit` 和 `DK2ML_PluginManifest`，包含版本 `0.8.8` 及游戏 build 116 校验，与已发布成品一致。仓库中的 `native/dk2_coalition.dll` 保留为已发布产物，其哈希固定在 `SHA256SUMS` 中。
 
-若要形成可完整重新编译的发布版本，需要补入作者的原始原生工程及固定版本的加载器头文件。[开发说明](docs/DEVELOPMENT.md)列出了所需材料、构建约束和更新清单。请勿上传游戏可执行文件、加载器二进制、调试符号或无权再分发的代码。
+CI 会编译原生插件，校验清单、XML、成品和校验值，并打包仓库中的成品。自动流程不会启动 Door Kickers 2，因此游戏内验证仍是发布前的手动步骤。[开发说明](docs/DEVELOPMENT.md)包含工程结构、编译约束和更新流程。
 
 ## 参与贡献
 
@@ -112,4 +135,4 @@ pwsh ./scripts/package.ps1
 
 ## 致谢与许可
 
-作者：**SuperMaxLightningBall**。除非文件另有说明，本仓库的文档、脚本及原创模组内容采用 [MIT License](LICENSE)。Door Kickers 2 的名称、标志和游戏画面归其权利人所有，具体例外见 [NOTICE.md](NOTICE.md)。
+作者：**SuperMaxLightningBall**。除非文件另有说明，本仓库的文档、脚本、源码及原创模组内容采用 [MIT License](LICENSE)。DK2ML 接口头文件保留其原有 MIT 声明，见 `dk2ml/LICENSE`。Door Kickers 2 的名称、标志和游戏画面归其权利人所有，具体例外见 [NOTICE.md](NOTICE.md)。

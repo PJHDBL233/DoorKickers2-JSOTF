@@ -14,7 +14,7 @@ The native plugin uses the DK2ML plugin interface. DK2ML is a separate project b
 
 - [doorkickers-modloader](https://github.com/gabrweu/doorkickers-modloader)
 
-Neither the loader binaries nor its source headers are bundled in this repository. If loader headers or example code are added later, retain their own license notices and do not represent them as JSOTF-authored code.
+The loader binaries are not bundled in this repository. The pinned DK2ML interface headers under `dk2ml/` are redistributed under the loader project's MIT license; retain `dk2ml/LICENSE` with those files and do not represent them as JSOTF-authored code.
 
 ## Original project content
 

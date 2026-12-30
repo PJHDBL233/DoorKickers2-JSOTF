@@ -9,9 +9,11 @@
 
 ### Repository snapshot
 
-- Added English and Chinese documentation, installation steps, and a clearly marked source-status section.
+- Added English and Chinese documentation and installation steps.
 - Added MIT licensing, third-party notices, checksums, and local validation.
 - Added release packaging that produces a clean `JSOTF-0.8.8.zip` from the existing payload.
 - Added a GitHub Actions workflow for validation and package artifacts.
+- Restored the original native C++ source, CMake project, and pinned DK2ML headers for the 0.8.8 build.
+- Added a local native build script and enabled source compilation in GitHub Actions.
 
-The original native C++ project was not present in the supplied files. No changelog entries are claimed for earlier mod versions.
+No changelog entries are claimed for earlier mod versions.

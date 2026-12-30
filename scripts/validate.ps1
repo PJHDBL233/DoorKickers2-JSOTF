@@ -24,6 +24,11 @@ function Assert-Condition {
 }
 
 $requiredFiles = @(
+    'CMakeLists.txt',
+    'src/Plugin.cpp',
+    'dk2ml/dk2ml.h',
+    'dk2ml/dk2ml.hpp',
+    'dk2ml/LICENSE',
     'mod.xml',
     'gui/jsotf.xml',
     'native/dk2_coalition.dll',
@@ -33,7 +38,8 @@ $requiredFiles = @(
     'LICENSE',
     'NOTICE.md',
     'README.md',
-    'README.zh-CN.md'
+    'README.zh-CN.md',
+    'scripts/build.ps1'
 )
 
 foreach ($relativePath in $requiredFiles) {
@@ -43,6 +49,16 @@ foreach ($relativePath in $requiredFiles) {
 
 $version = (Get-Content -LiteralPath (Join-Path $repoRoot 'VERSION') -Raw).Trim()
 Assert-Condition ($version -match '^\d+\.\d+\.\d+$') "VERSION is not a semantic version: '$version'"
+
+$cmakeText = Get-Content -LiteralPath (Join-Path $repoRoot 'CMakeLists.txt') -Raw
+$expectedCmakeVersion = 'project\(dk2_coalition VERSION ' + [regex]::Escape($version) + '\b'
+Assert-Condition ($cmakeText -match $expectedCmakeVersion) "CMakeLists.txt project version does not match VERSION ($version)"
+
+$pluginSource = Get-Content -LiteralPath (Join-Path $repoRoot 'src/Plugin.cpp') -Raw
+$expectedManifest = 'DK2ML_PLUGIN_MANIFEST(DK2ML_API_VERSION, "JSOTF", "' + $version + '", "SuperMaxLightningBall", "", 116);'
+Assert-Condition ($pluginSource.Contains($expectedManifest)) "src/Plugin.cpp manifest does not match VERSION ($version) or author metadata"
+Assert-Condition ($pluginSource -match 'DK2ML_EXPORT\s+int\s+DK2ML_PluginInit\s*\(') 'src/Plugin.cpp is missing the DK2ML_PluginInit export'
+Assert-Condition ($pluginSource -match 'game build 116 required') 'src/Plugin.cpp is missing the game build 116 guard'
 
 $modDocument = $null
 try {

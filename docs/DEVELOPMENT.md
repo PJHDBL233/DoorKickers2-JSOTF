@@ -1,76 +1,63 @@
-# Development and source status
+# Development
 
-## Current snapshot
+## Source tree
 
-The repository was assembled from the supplied `mods_upload/JSOTF` folder. That folder contained:
+The 0.8.8 native source was restored from the author's local source backup and checked against the published mod files. It is a C++17 plugin for the DK2ML native loader.
 
-- `mod.xml`
-- `gui/jsotf.xml`
-- `native/dk2_coalition.dll`
-- `mod_image.jpg`
-- two generated Workshop title text files, omitted from the repository as duplicate metadata
-
-It did **not** contain a build project, source files, loader headers, or debug symbols. The DLL is therefore an existing build artifact, not an output that CI can reproduce.
-
-## Verified binary facts
-
-| Property | Value |
+| Path | Purpose |
 | --- | --- |
-| Architecture | x86-64 / PE32+ DLL |
-| Runtime | Native C++ (no CLR header) |
-| Linker family | MSVC 14.x, linker version 14.52 |
-| Size | 430,592 bytes |
-| Plugin version string | `0.8.8` |
-| Required game build | `116` |
-| Exports | `DK2ML_PluginInit`, `DK2ML_PluginManifest` |
-| Runtime imports | `KERNEL32.dll`, `USER32.dll` |
-| Loader dependency | DK2ML; loader files are not bundled |
-| SHA-256 | `12605a63d9921f79c9f7636acd1a0f81d5c708fade67f4cff19a529f2a8cb1bd` |
+| `CMakeLists.txt` | CMake project for the x64 `dk2_coalition` DLL |
+| `src/Plugin.cpp` | Multi-squad deployment, persistence, UI binding, and DK2ML entry points |
+| `dk2ml/dk2ml.h`, `dk2ml/dk2ml.hpp` | Pinned DK2ML interface headers |
+| `dk2ml/LICENSE` | MIT license for the DK2ML headers |
+| `gui/jsotf.xml` | Mod interface layout |
+| `mod.xml` | Workshop metadata and in-game description |
+| `native/dk2_coalition.dll` | Published 0.8.8 binary |
 
-The binary also contains diagnostics for missing stock squad controls, unsupported roster layouts, failed formation saves, and unsupported game builds. These strings describe behavior but are not authoritative source code.
+Source files are UTF-8 with LF line endings. The internal DLL name remains `dk2_coalition` because DK2ML uses it for settings, saved-state compatibility, and duplicate detection; the public name in `mod.xml` is `JSOTF-Joint Operation`.
 
-## What a buildable source tree needs
+## Verified snapshot
 
-Restore the author's original native project rather than treating a native decompilation as equivalent source. A complete tree should contain at least:
+- The restored `src/Plugin.cpp` declares the DK2ML manifest with name `JSOTF`, version `0.8.8`, author `SuperMaxLightningBall`, and game build `116`.
+- A local Release x64 build with MSVC 19.52/CMake/Ninja completed successfully. The built DLL is native PE32+ x64, exports `DK2ML_PluginInit` and `DK2ML_PluginManifest`, and contains the expected JSOTF version and game-build markers.
+- The checked-in `native/dk2_coalition.dll` is the published artifact with SHA-256 `12605a63d9921f79c9f7636acd1a0f81d5c708fade67f4cff19a529f2a8cb1bd`.
+- A fresh build's full-file SHA-256 can differ from the published binary because PE timestamps and embedded debug paths are not normalized. Compare behavior, exports, and version metadata when validating a rebuild rather than assuming byte-for-byte reproducibility across machines.
+- Automated checks do not launch Door Kickers 2. In-game smoke testing remains a manual release step.
 
-```text
-CMakeLists.txt
-src/
-  Plugin.cpp            # or the original split across multiple source files
-dk2ml/                  # pinned loader headers, with their license
-  dk2ml.h
-  dk2ml.hpp
+## Rebuild requirements
+
+- Windows x64.
+- Visual Studio 2022 or Visual Studio Build Tools with the **Desktop development with C++** workload.
+- CMake and Ninja. The build script uses the MSVC environment from `vcvars64.bat`.
+- PowerShell 7.
+
+Build the native plugin:
+
+```powershell
+pwsh ./scripts/build.ps1 -Configuration Release
 ```
 
-The exact original file names and split are unknown for this snapshot. The layout above follows the public DK2ML ecosystem conventions and is an example, not a recovered layout.
+The output is `build/dk2_coalition.dll`; `build/` is ignored by Git. The CMake project forces a static MSVC runtime so players do not need a separate Visual C++ redistributable. Use Release for play: the project notes that Debug uses different `std::` type layouts and adds runtime checks unsuitable for distribution.
 
-Useful reference material:
+The build script does not modify `native/` or create a release archive.
 
-- [DK2ML v2.1.0 release](https://github.com/gabrweu/doorkickers-modloader/releases/tag/v2.1.0)
-- [Helmet Cam example plugin and CMake setup](https://github.com/Petellius/helmet_cam)
+## Runtime constraints
 
-## Rebuild constraints
+- Game build 116. The source checks the running game build and contains diagnostics for unsupported roster and trooper layouts.
+- Standard single-player missions only. Campaigns, co-op, and replays are outside the supported scope.
+- Added squad and deployment-position state is saved per map through the plugin's configuration directory. When testing, cover restart persistence, revisiting a map, withdrawing an added squad, and **Clear Saved**.
+- DK2ML is a separate project. Its loader binaries are not part of this repository. The pinned interface headers are vendored under `dk2ml/` with their MIT license.
 
-- Build a 64-bit Release DLL for Door Kickers 2 build 116.
-- Use a compatible MSVC x64 toolchain. The supplied binary reports linker 14.52.
-- Match the loader ABI and exported entry points used by this mod.
-- Follow the loader template's advice for static MSVC runtime settings so players do not need an extra redistributable.
-- Test with DK2ML v2.1.0 or the exact loader version named by the source project.
-- Test standard single-player deployment, restart persistence, map revisit, squad removal, and **Clear Saved**. Campaigns, co-op, and replays are outside the stated support scope.
-- Keep changes to game-layout offsets isolated and documented; those offsets are what make a game update require maintenance.
+## Updating a release
 
-## Adding source
+1. Change `src/Plugin.cpp` and, when needed, `CMakeLists.txt` or the DK2ML headers.
+2. Build Release x64 with `scripts/build.ps1`.
+3. Test the resulting DLL in the supported game build and loader version, including save/restore behavior.
+4. Update `VERSION`, the manifest in `src/Plugin.cpp`, `CMakeLists.txt`, `CHANGELOG.md`, and user-facing descriptions.
+5. Copy the tested Release output to `native/dk2_coalition.dll`.
+6. Refresh the payload checksums, validate, and package.
 
-1. Add the original project files under a clear layout, such as `CMakeLists.txt`, `src/`, and `dk2ml/`.
-2. Add only files you wrote or have permission to redistribute. Include the loader license when vendoring its headers.
-3. Never add `DoorKickers2.exe`, `DoorKickers2.pdb`, other game files, the loader binaries, or copied game assets.
-4. Update the README source-status sections and this document once `cmake --build` and in-game testing succeed.
-5. Replace `native/dk2_coalition.dll` with the reproducible Release output.
-6. Update `VERSION`, `docs/DEVELOPMENT.md`, `CHANGELOG.md`, `README.md`, `README.zh-CN.md`, and `SHA256SUMS`.
-
-## Updating checksums
-
-`SHA256SUMS` covers the four distributed payload files. After an intentional change to the mod payload, regenerate it from the repository root with PowerShell 7:
+`SHA256SUMS` covers the four distributed payload files. Regenerate it from the repository root after an intentional payload change:
 
 ```powershell
 $files = 'mod.xml', 'gui/jsotf.xml', 'native/dk2_coalition.dll', 'mod_image.jpg'
@@ -88,6 +75,13 @@ pwsh ./scripts/validate.ps1
 pwsh ./scripts/package.ps1
 ```
 
-## Continuous integration scope
+## Continuous integration
 
-The GitHub Actions workflow validates XML and metadata, checks payload hashes, and builds a ZIP artifact from the checked-in files. It does not compile the native plugin and does not launch Door Kickers 2. A passing workflow confirms package integrity only.
+The GitHub Actions workflow runs on Windows and:
+
+1. configures and compiles the native plugin in Release x64 mode;
+2. validates the manifest, GUI XML, required files, and payload checksums;
+3. builds `dist/JSOTF-0.8.8.zip` from the checked-in payload;
+4. uploads the ZIP and its SHA-256 file as workflow artifacts.
+
+CI confirms that the source compiles and the package is internally consistent. It does not run the game or claim runtime validation. Publishing a tag as a GitHub Release is a manual maintainer step unless a separate release workflow is added.
