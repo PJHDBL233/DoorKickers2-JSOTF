@@ -1,0 +1,35 @@
+name: Validate and package
+
+"on":
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate metadata and payload checksums
+        shell: pwsh
+        run: ./scripts/validate.ps1
+
+      - name: Build release archive
+        shell: pwsh
+        run: ./scripts/package.ps1
+
+      - name: Upload packaged mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: JSOTF-release
+          path: |
+            dist/*.zip
+            dist/*.sha256
+          if-no-files-found: error

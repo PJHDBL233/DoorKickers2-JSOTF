@@ -1,0 +1,16 @@
+<Mod title="JSOTF-Joint Operation" gameVersion="116" author="SuperMaxLightningBall" description="[b]One mission. Multiple squads.[/b]
+
+JSOTF lets you deploy soldiers from multiple existing squads in a single mission in Door Kickers 2: Task Force North. Pick the squads you want and switch between their rosters without moving anyone you&apos;ve already placed.
+
+[list]
+[*]Click [b]+ Add Squad[/b] during deployment, pick a squad, and select [b]Join Mission[/b].
+[*]Use the arrows on the squad banner to switch rosters. Equipment editing, deployment restrictions, and supply limits work as usual.
+[*]Added squads carry over between supported missions, even after restarting the game. Returning to the same map can restore eligible deployment positions.
+[*]Click the red X on an added squad&apos;s banner to withdraw that squad and stop it from joining future missions.
+[/list]
+
+[b]This mod contains a native DLL. The loader is not included.[/b]
+
+[b]Supported modes:[/b] Standard single-player missions only. Campaigns, co-op, and replays are not supported.
+
+[b]Everyone is welcome to offer good suggestions to improve this mod.[/b]" changeNotes="" languageMod="" tags="Playable Units,Total Conversion,Native DLL code" ugcId="3862783839"/>

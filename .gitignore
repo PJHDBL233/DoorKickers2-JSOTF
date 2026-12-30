@@ -1,0 +1,21 @@
+# Local tools and editor state
+.tools/
+.vs/
+*.suo
+*.user
+
+# Build and packaging outputs
+build/
+dist/
+*.zip
+*.nupkg
+
+# Runtime logs and symbols
+*.log
+*.pdb
+*.dk2sym
+
+# Operating-system clutter
+.DS_Store
+Thumbs.db
+Desktop.ini

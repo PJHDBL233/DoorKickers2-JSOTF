@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GUIItems>
+  <Item name="#cf_panel" align="c" origin="0 0" hidden="true">
+    <OnOpen><Action type="SetForeground" target="this"/></OnOpen>
+    <Item name="#cf_views" align="c"/>
+    <Item name="#cf_view_template" align="c" hidden="true"/>
+    <!-- Cloned into the native tooltip above its nameplate; never takes pointer input. -->
+    <Item name="#cf_hover_squad_template" align="c" origin="0 34" sizeX="320" sizeY="26" hidden="true" acceptInput="false">
+      <RenderObject2D texture="data/textures/gui/square.tga" sizeX="320" sizeY="26" color="24211ff2"/>
+      <StaticText name="#cf_hover_squad_text" align="c" origin="0 0" sizeX="306" text="................................................................" font="paragraph_2" fontAutoDownsize="true" textColor="f0e3cc" acceptInput="false"/>
+    </Item>
+    <!-- Anchored to live native geometry by the plugin, not by screen pixels. -->
+    <Button name="#cf_plus" align="c" hidden="true" sizeX="172" sizeY="44" stealFocus="true" tooltip="Add an existing squad to this deployment.">
+      <RenderObject2D texture="data/textures/gui/square.tga" sizeX="172" sizeY="44" color="40392bff"/>
+      <ButtonText text="+ Add Squad" align="c" origin="0 0" font="header_5" textColor="f0e3cc"/>
+      <OnHover><RenderObject2D texture="data/textures/gui/square.tga" sizeX="172" sizeY="44" color="f0e3ccff"/><ButtonText text="+ Add Squad" align="c" font="header_5" textColor="211e1d"/></OnHover>
+      <OnClick><Action type="Callback" target="#cf_plus"/></OnClick>
+    </Button>
+    <Button name="#cf_roster" align="c" hidden="true" sizeX="172" sizeY="44" stealFocus="true" tooltip="Show squads in this mission. Select a name to view its roster or remove an added squad.">
+      <RenderObject2D texture="data/textures/gui/square.tga" sizeX="172" sizeY="44" color="343b3dff"/>
+      <ButtonText text="Added Squads" align="c" origin="0 0" font="header_5" textColor="f0e3cc"/>
+      <OnHover><RenderObject2D texture="data/textures/gui/square.tga" sizeX="172" sizeY="44" color="f0e3ccff"/><ButtonText text="Added Squads" align="c" font="header_5" textColor="211e1d"/></OnHover>
+      <OnClick><Action type="Callback" target="#cf_roster"/></OnClick>
+    </Button>
+    <Button name="#cf_team_prev" align="c" hidden="true" sizeX="40" sizeY="36" stealFocus="true" tooltip="Previous squad">
+      <RenderObject2D texture="data/textures/gui/square.tga" sizeX="40" sizeY="36" color="211e1df2"/>
+      <ButtonText text="‹" align="c" origin="0 0" font="header_4" textColor="f0e3cc"/>
+      <OnHover><RenderObject2D texture="data/textures/gui/square.tga" sizeX="40" sizeY="36" color="f0e3ccff"/><ButtonText text="‹" align="c" font="header_4" textColor="211e1d"/></OnHover>
+      <OnClick><Action type="Callback" target="#cf_team_prev"/></OnClick>
+    </Button>
+    <Button name="#cf_team_next" align="c" hidden="true" sizeX="40" sizeY="36" stealFocus="true" tooltip="Next squad">
+      <RenderObject2D texture="data/textures/gui/square.tga" sizeX="40" sizeY="36" color="211e1df2"/>
+      <ButtonText text="›" align="c" origin="0 0" font="header_4" textColor="f0e3cc"/>
+      <OnHover><RenderObject2D texture="data/textures/gui/square.tga" sizeX="40" sizeY="36" color="f0e3ccff"/><ButtonText text="›" align="c" font="header_4" textColor="211e1d"/></OnHover>
+      <OnClick><Action type="Callback" target="#cf_team_next"/></OnClick>
+    </Button>
+    <Button name="#cf_remove_squad" align="c" hidden="true" sizeX="40" sizeY="36" stealFocus="true"
+            tooltip="Withdraw this added squad and stop adding it on this map.">
+      <RenderObject2D texture="data/textures/gui/square.tga" sizeX="40" sizeY="36" color="702f2bff"/>
+      <ButtonText text="×" align="c" font="header_4" textColor="f0e3cc"/>
+      <OnHover><RenderObject2D texture="data/textures/gui/square.tga" sizeX="40" sizeY="36" color="c24b3fff"/><ButtonText text="×" align="c" font="header_4" textColor="ffffff"/></OnHover>
+      <OnClick><Action type="Callback" target="#cf_remove_squad"/></OnClick>
+    </Button>
+
+    <!-- Current mission only; buttons are bound to the visible page. -->
+    <Item name="#cf_roster_panel" align="c" origin="0 0" sizeX="404" sizeY="364" hidden="true" clipChildren="true">
+      <OnOpen><Action type="SetForeground" target="this"/></OnOpen>
+      <StaticImage stealFocus="true"><RenderObject2D texture="data/textures/gui/square.tga" sizeX="404" sizeY="364" color="24211fff"/></StaticImage>
+      <StaticImage origin="0 154"><RenderObject2D texture="data/textures/gui/square.tga" sizeX="404" sizeY="56" color="363129ff"/></StaticImage>
+      <StaticText origin="-17 154" align="c" text="Mission Squads" font="header_4" textColor="f97b03"/>
+      <Button name="#cf_roster_close" origin="174 154" sizeX="40" sizeY="40" stealFocus="true" tooltip="Close roster">
+        <RenderObject2D texture="data/textures/gui/square.tga" sizeX="40" sizeY="40" color="403b32ff"/>
+        <OnHover><RenderObject2D texture="data/textures/gui/square.tga" sizeX="40" sizeY="40" color="5b4c35ff"/></OnHover>
+        <ButtonText text="×" align="c" origin="0 0" font="header_5" textColor="f0e3cc"/>
+        <OnClick><Action type="Callback" target="#cf_roster_close"/></OnClick>
+      </Button>
+      <Item name="#cf_roster_row_0" origin="0 100" sizeX="380" sizeY="44" hidden="true">
+        <Button name="#cf_roster_select_0" origin="-35 0" sizeX="306" sizeY="44" stealFocus="true" tooltip="Show this squad in the deployment panel.">
+          <RenderObject2D texture="data/textures/gui/square.tga" sizeX="306" sizeY="44" color="403b32ff"/>
+          <OnHover><RenderObject2D texture="data/textures/gui/square.tga" sizeX="306" sizeY="44" color="5b4c35ff"/></OnHover>
+          <StaticText name="#cf_roster_name_0" origin="4 0" align="c" sizeX="270" text="...................................................................................................." font="header_5" fontAutoDownsize="true" textColor="f0e3cc"/>
+          <StaticImage name="#cf_roster_active_0" origin="-148 0" hidden="true"><RenderObject2D texture="data/textures/gui/square.tga" sizeX="5" sizeY="36" color="f97b03ff"/></StaticImage>
+          <OnClick><Action type="Callback" target="#cf_roster_select_0"/></OnClick>
+        </Button>
+        <Button name="#cf_roster_remove_0" origin="156 0" sizeX="48" sizeY="44" stealFocus="true" tooltip="Withdraw this squad from the mission and remove it from this map's saved formation." hidden="true">
+          <RenderObject2D texture="data/textures/gui/square.tga" sizeX="48" sizeY="44" color="702f2bff"/>
+          <OnHover><RenderObject2D texture="data/textures/gui/square.tga" sizeX="48" sizeY="44" color="c24b3fff"/></OnHover>
+          <ButtonText text="×" align="c" origin="0 0" font="header_5" textColor="f0e3cc"/>
+          <OnClick><Action type="Callback" target="#cf_roster_remove_0"/></OnClick>
+        </Button>
+        <StaticText name="#cf_roster_original_0" origin="156 0" align="c" sizeX="67" text="Original" font="paragraph_2" fontAutoDownsize="true" textColor="f0e3cc" hidden="true"/>
+      </Item>
+      <Item name="#cf_roster_row_1" origin="0 48" sizeX="380" sizeY="44" hidden="true">
+        <Button name="#cf_roster_select_1" origin="-35 0" sizeX="306" sizeY="44" stealFocus="true" tooltip="Show this squad in the deployment panel.">
+          <RenderObject2D texture="data/textures/gui/square.tga" sizeX="306" sizeY="44" color="403b32ff"/>
+          <OnHover><RenderObject2D texture="data/textures/gui/square.tga" sizeX="306" sizeY="44" color="5b4c35ff"/></OnHover>
+          <StaticText name="#cf_roster_name_1" origin="4 0" align="c" sizeX="270" text="...................................................................................................." font="header_5" fontAutoDownsize="true" textColor="f0e3cc"/>
+          <StaticImage name="#cf_roster_active_1" origin="-148 0" hidden="true"><RenderObject2D texture="data/textures/gui/square.tga" sizeX="5" sizeY="36" color="f97b03ff"/></StaticImage>
+          <OnClick><Action type="Callback" target="#cf_roster_select_1"/></OnClick>
+        </Button>
+        <Button name="#cf_roster_remove_1" origin="156 0" sizeX="48" sizeY="44" stealFocus="true" tooltip="Withdraw this squad from the mission and remove it from this map's saved formation." hidden="true">
+          <RenderObject2D texture="data/textures/gui/square.tga" sizeX="48" sizeY="44" color="702f2bff"/>
+          <OnHover><RenderObject2D texture="data/textures/gui/square.tga" sizeX="48" sizeY="44" color="c24b3fff"/></OnHover>
+          <ButtonText text="×" align="c" origin="0 0" font="header_5" textColor="f0e3cc"/>
+          <OnClick><Action type="Callback" target="#cf_roster_remove_1"/></OnClick>
+        </Button>
+        <StaticText name="#cf_roster_original_1" origin="156 0" align="c" sizeX="67" text="Original" font="paragraph_2" fontAutoDownsize="true" textColor="f0e3cc" hidden="true"/>
+      </Item>
+      <Item name="#cf_roster_row_2" origin="0 -4" sizeX="380" sizeY="44" hidden="true">
+        <Button name="#cf_roster_select_2" origin="-35 0" sizeX="306" sizeY="44" stealFocus="true" tooltip="Show this squad in the deployment panel.">
+          <RenderObject2D texture="data/textures/gui/square.tga" sizeX="306" sizeY="44" color="403b32ff"/>
+          <OnHover><RenderObject2D texture="data/textures/gui/square.tga" sizeX="306" sizeY="44" color="5b4c35ff"/></OnHover>
+          <StaticText name="#cf_roster_name_2" origin="4 0" align="c" sizeX="270" text="...................................................................................................." font="header_5" fontAutoDownsize="true" textColor="f0e3cc"/>
+          <StaticImage name="#cf_roster_active_2" origin="-148 0" hidden="true"><RenderObject2D texture="data/textures/gui/square.tga" sizeX="5" sizeY="36" color="f97b03ff"/></StaticImage>
+          <OnClick><Action type="Callback" target="#cf_roster_select_2"/></OnClick>
+        </Button>
+        <Button name="#cf_roster_remove_2" origin="156 0" sizeX="48" sizeY="44" stealFocus="true" tooltip="Withdraw this squad from the mission and remove it from this map's saved formation." hidden="true">
+          <RenderObject2D texture="data/textures/gui/square.tga" sizeX="48" sizeY="44" color="702f2bff"/>
+          <OnHover><RenderObject2D texture="data/textures/gui/square.tga" sizeX="48" sizeY="44" color="c24b3fff"/></OnHover>
+          <ButtonText text="×" align="c" origin="0 0" font="header_5" textColor="f0e3cc"/>
+          <OnClick><Action type="Callback" target="#cf_roster_remove_2"/></OnClick>
+        </Button>
+        <StaticText name="#cf_roster_original_2" origin="156 0" align="c" sizeX="67" text="Original" font="paragraph_2" fontAutoDownsize="true" textColor="f0e3cc" hidden="true"/>
+      </Item>
+      <Item name="#cf_roster_row_3" origin="0 -56" sizeX="380" sizeY="44" hidden="true">
+        <Button name="#cf_roster_select_3" origin="-35 0" sizeX="306" sizeY="44" stealFocus="true" tooltip="Show this squad in the deployment panel.">
+          <RenderObject2D texture="data/textures/gui/square.tga" sizeX="306" sizeY="44" color="403b32ff"/>
+          <OnHover><RenderObject2D texture="data/textures/gui/square.tga" sizeX="306" sizeY="44" color="5b4c35ff"/></OnHover>
+          <StaticText name="#cf_roster_name_3" origin="4 0" align="c" sizeX="270" text="...................................................................................................." font="header_5" fontAutoDownsize="true" textColor="f0e3cc"/>
+          <StaticImage name="#cf_roster_active_3" origin="-148 0" hidden="true"><RenderObject2D texture="data/textures/gui/square.tga" sizeX="5" sizeY="36" color="f97b03ff"/></StaticImage>
+          <OnClick><Action type="Callback" target="#cf_roster_select_3"/></OnClick>
+        </Button>
+        <Button name="#cf_roster_remove_3" origin="156 0" sizeX="48" sizeY="44" stealFocus="true" tooltip="Withdraw this squad from the mission and remove it from this map's saved formation." hidden="true">
+          <RenderObject2D texture="data/textures/gui/square.tga" sizeX="48" sizeY="44" color="702f2bff"/>
+          <OnHover><RenderObject2D texture="data/textures/gui/square.tga" sizeX="48" sizeY="44" color="c24b3fff"/></OnHover>
+          <ButtonText text="×" align="c" origin="0 0" font="header_5" textColor="f0e3cc"/>
+          <OnClick><Action type="Callback" target="#cf_roster_remove_3"/></OnClick>
+        </Button>
+        <StaticText name="#cf_roster_original_3" origin="156 0" align="c" sizeX="67" text="Original" font="paragraph_2" fontAutoDownsize="true" textColor="f0e3cc" hidden="true"/>
+      </Item>
+      <Item name="#cf_roster_row_4" origin="0 -108" sizeX="380" sizeY="44" hidden="true">
+        <Button name="#cf_roster_select_4" origin="-35 0" sizeX="306" sizeY="44" stealFocus="true" tooltip="Show this squad in the deployment panel.">
+          <RenderObject2D texture="data/textures/gui/square.tga" sizeX="306" sizeY="44" color="403b32ff"/>
+          <OnHover><RenderObject2D texture="data/textures/gui/square.tga" sizeX="306" sizeY="44" color="5b4c35ff"/></OnHover>
+          <StaticText name="#cf_roster_name_4" origin="4 0" align="c" sizeX="270" text="...................................................................................................." font="header_5" fontAutoDownsize="true" textColor="f0e3cc"/>
+          <StaticImage name="#cf_roster_active_4" origin="-148 0" hidden="true"><RenderObject2D texture="data/textures/gui/square.tga" sizeX="5" sizeY="36" color="f97b03ff"/></StaticImage>
+          <OnClick><Action type="Callback" target="#cf_roster_select_4"/></OnClick>
+        </Button>
+        <Button name="#cf_roster_remove_4" origin="156 0" sizeX="48" sizeY="44" stealFocus="true" tooltip="Withdraw this squad from the mission and remove it from this map's saved formation." hidden="true">
+          <RenderObject2D texture="data/textures/gui/square.tga" sizeX="48" sizeY="44" color="702f2bff"/>
+          <OnHover><RenderObject2D texture="data/textures/gui/square.tga" sizeX="48" sizeY="44" color="c24b3fff"/></OnHover>
+          <ButtonText text="×" align="c" origin="0 0" font="header_5" textColor="f0e3cc"/>
+          <OnClick><Action type="Callback" target="#cf_roster_remove_4"/></OnClick>
+        </Button>
+        <StaticText name="#cf_roster_original_4" origin="156 0" align="c" sizeX="67" text="Original" font="paragraph_2" fontAutoDownsize="true" textColor="f0e3cc" hidden="true"/>
+      </Item>
+      <Button name="#cf_roster_page_prev" origin="-160 -154" sizeX="42" sizeY="36" stealFocus="true" tooltip="Previous page" hidden="true">
+        <RenderObject2D texture="data/textures/gui/square.tga" sizeX="42" sizeY="36" color="403b32ff"/>
+        <OnHover><RenderObject2D texture="data/textures/gui/square.tga" sizeX="42" sizeY="36" color="5b4c35ff"/></OnHover>
+        <ButtonText text="‹" align="c" origin="0 0" font="header_5" textColor="f0e3cc"/>
+        <OnClick><Action type="Callback" target="#cf_roster_page_prev"/></OnClick>
+      </Button>
+      <Button name="#cf_roster_page_next" origin="160 -154" sizeX="42" sizeY="36" stealFocus="true" tooltip="Next page" hidden="true">
+        <RenderObject2D texture="data/textures/gui/square.tga" sizeX="42" sizeY="36" color="403b32ff"/>
+        <OnHover><RenderObject2D texture="data/textures/gui/square.tga" sizeX="42" sizeY="36" color="5b4c35ff"/></OnHover>
+        <ButtonText text="›" align="c" origin="0 0" font="header_5" textColor="f0e3cc"/>
+        <OnClick><Action type="Callback" target="#cf_roster_page_next"/></OnClick>
+      </Button>
+      <StaticText name="#cf_roster_page" origin="0 -154" align="c" sizeX="266" text="........................................................" font="paragraph_2" fontAutoDownsize="true" textColor="f0e3cc"/>
+    </Item>
+
+    <Item name="#cf_picker" align="c" origin="-230 0" sizeX="1200" sizeY="1288" hidden="true" clipChildren="true">
+      <StaticImage stealFocus="true"><RenderObject2D texture="data/textures/gui/square.tga" sizeX="1200" sizeY="1288" color="24211fff"/></StaticImage>
+      <!-- The native aligned subtrees are mounted inside explicit-size columns. -->
+      <Item name="#cf_list_port" origin="-286 -42" sizeX="548" sizeY="1190">
+        <!-- Fallback for cloned cards whose native pointer references are refreshed after a squad is removed. -->
+        <OnScrollDown><Action type="ScrollListForward" target="#squads_list_parent"/></OnScrollDown>
+        <OnScrollUp><Action type="ScrollListBackward" target="#squads_list_parent"/></OnScrollUp>
+      </Item>
+      <Item name="#cf_detail_port" origin="286 -34" sizeX="540" sizeY="1150"/>
+
+      <Item name="#cf_drag" origin="-28 608" sizeX="1144" sizeY="72" stealFocus="true" acceptInput="true">
+        <RenderObject2D texture="data/textures/gui/square.tga" sizeX="1144" sizeY="72" color="363129ff"/>
+        <StaticText origin="-305 0" align="c" text="JSOTF: Select Squad" font="header_3" textColor="f97b03"/>
+        <StaticText origin="365 0" align="c" text="Drag to move" font="paragraph_2" textColor="f0e3cc"/>
+        <OnCursorDown><Action type="Callback" target="#cf_drag"/></OnCursorDown>
+      </Item>
+      <Button name="#cf_pick_close" origin="558 608" sizeX="60" sizeY="60" stealFocus="true">
+        <RenderObject2D texture="data/textures/gui/square.tga" sizeX="60" sizeY="60" color="363129ff"/>
+        <ButtonText text="×" align="c" font="header_3" textColor="f0e3cc"/>
+        <OnHover><RenderObject2D texture="data/textures/gui/square.tga" sizeX="60" sizeY="60" color="6d4535ff"/><ButtonText text="×" align="c" font="header_3" textColor="f0e3cc"/></OnHover>
+        <OnClick><Action type="Callback" target="#cf_pick_close"/></OnClick>
+      </Button>
+      <StaticText name="#cf_pick_status" origin="-286 -531" align="c" sizeX="530" text="................................................................................" font="paragraph_2" fontAutoDownsize="true" textColor="f0e3cc"/>
+      <Button name="#cf_add_team" origin="-422 -602" sizeX="238" sizeY="54" stealFocus="true" hidden="true">
+        <RenderObject2D texture="data/textures/gui/square.tga" sizeX="238" sizeY="54" color="f0e3ccff"/>
+        <ButtonText text="Join Mission" align="c" font="header_4" textColor="211e1d"/>
+        <OnHover><RenderObject2D texture="data/textures/gui/square.tga" sizeX="238" sizeY="54" color="f97b03ff"/><ButtonText text="Join Mission" align="c" font="header_4" textColor="211e1d"/></OnHover>
+        <OnClick><Action type="Callback" target="#cf_add_team"/></OnClick>
+      </Button>
+      <Button name="#cf_forget" origin="-150 -602" sizeX="238" sizeY="54" stealFocus="true" hidden="true"
+              tooltip="Clear this map's saved squads. Current deployment and other maps are unchanged.">
+        <RenderObject2D texture="data/textures/gui/square.tga" sizeX="238" sizeY="54" color="40392bff"/>
+        <ButtonText text="Clear Saved" align="c" font="header_4" textColor="f0e3cc"/>
+        <OnHover><RenderObject2D texture="data/textures/gui/square.tga" sizeX="238" sizeY="54" color="f0e3ccff"/><ButtonText text="Clear Saved" align="c" font="header_4" textColor="211e1d"/></OnHover>
+        <OnClick><Action type="Callback" target="#cf_forget"/></OnClick>
+      </Button>
+    </Item>
+
+  </Item>
+</GUIItems>

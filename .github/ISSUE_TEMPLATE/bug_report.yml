@@ -1,0 +1,61 @@
+name: Bug report
+description: Report a reproducible problem with JSOTF.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Include enough detail to reproduce the problem. Remove personal paths or account details from logs before posting.
+  - type: input
+    id: jsotf_version
+    attributes:
+      label: JSOTF version
+      placeholder: "0.8.8"
+    validations:
+      required: true
+  - type: input
+    id: game_build
+    attributes:
+      label: Door Kickers 2 build
+      placeholder: "116"
+    validations:
+      required: true
+  - type: input
+    id: loader_version
+    attributes:
+      label: DK2ML version
+      placeholder: "v2.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: install_source
+    attributes:
+      label: Installation source
+      options:
+        - Steam Workshop
+        - Release ZIP
+        - Manual copy from repository
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start ...
+        2. Select ...
+        3. Click ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior and evidence
+      description: Add screenshots or relevant dk2ml.log lines after removing personal information.
+    validations:
+      required: true
